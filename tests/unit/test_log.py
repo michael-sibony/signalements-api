@@ -4,7 +4,7 @@ import json
 import logging
 import sys
 
-from signalements.log import JsonFormatter, configurer_journalisation, request_id_var
+from signalements.log import JsonFormatter, configurer_journalisation, request_id_var, texte_sur
 
 
 def _enregistrement(message: str, **extra: object) -> logging.LogRecord:
@@ -52,3 +52,7 @@ def test_configuration_texte_ou_json() -> None:
     configurer_journalisation("INFO", json_output=True)
     assert isinstance(racine.handlers[0].formatter, JsonFormatter)
     assert logging.getLogger("uvicorn.access").disabled
+
+
+def test_texte_sur_retire_les_retours_a_la_ligne() -> None:
+    assert texte_sur("en_cours\nFAUX ERROR injecte\r\n") == "en_cours FAUX ERROR injecte "

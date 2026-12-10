@@ -17,6 +17,11 @@ _ATTRIBUTS_STANDARD = frozenset(
 )
 
 
+def texte_sur(valeur: object) -> str:
+    """Texte sans retour à la ligne, pour journaliser une valeur venue d'une requête."""
+    return str(valeur).replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+
 class JsonFormatter(logging.Formatter):
     """Sérialise chaque enregistrement en JSON, en y ajoutant les champs passés via ``extra``."""
 

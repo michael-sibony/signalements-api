@@ -32,14 +32,13 @@ router = APIRouter(
 def connexion(donnees: Connexion, session: SessionDep, settings: SettingsDep) -> Jeton:
     utilisateur = session.scalar(select(Utilisateur).where(Utilisateur.email == donnees.email))
     if utilisateur is None:
+        # Même coût de calcul qu'une vraie vérification : l'existence du compte ne fuit pas.
         simuler_verification(donnees.mot_de_passe)
-        valide = False
-    else:
-        valide = (
-            verifier_mot_de_passe(donnees.mot_de_passe, utilisateur.mot_de_passe_hash)
-            and utilisateur.actif
-        )
-    if utilisateur is None or not valide:
+    if (
+        utilisateur is None
+        or not verifier_mot_de_passe(donnees.mot_de_passe, utilisateur.mot_de_passe_hash)
+        or not utilisateur.actif
+    ):
         CONNEXIONS.labels(resultat="echec").inc()
         msg = "Identifiants invalides"
         raise NonAuthentifie(msg)

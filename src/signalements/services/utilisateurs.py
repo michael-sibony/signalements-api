@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from signalements.domain import Role
 from signalements.errors import Conflit, RegleMetierViolee, RessourceIntrouvable
+from signalements.log import texte_sur
 from signalements.models import Utilisateur
 from signalements.schemas import UtilisateurCreation, UtilisateurModification
 from signalements.security import hacher_mot_de_passe
@@ -88,7 +89,7 @@ def modifier_utilisateur(
         "compte modifié",
         extra={
             "utilisateur_id": str(utilisateur.id),
-            "champs": sorted(donnees.model_fields_set),
+            "champs": sorted(texte_sur(champ) for champ in donnees.model_fields_set),
             "auteur_id": str(auteur.id),
         },
     )

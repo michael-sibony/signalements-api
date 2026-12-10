@@ -7,16 +7,16 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import Connection, create_engine, pool
 
-from signalements import models  # noqa: F401  (enregistre les tables dans les métadonnées)
+from signalements import models
 from signalements.config import get_settings
-from signalements.db import Base
 
 config = context.config
 
 if config.config_file_name is not None and config.attributes.get("configurer_journaux", True):
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-target_metadata = Base.metadata
+# Importer les modèles enregistre les tables dans les métadonnées de la base déclarative.
+target_metadata = models.Base.metadata
 
 
 def _configurer(connexion: Connection) -> None:

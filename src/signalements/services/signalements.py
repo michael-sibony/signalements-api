@@ -29,6 +29,7 @@ from signalements.errors import (
     RegleMetierViolee,
     RessourceIntrouvable,
 )
+from signalements.log import texte_sur
 from signalements.metrics import SIGNALEMENTS_CREES, TRANSITIONS_STATUT
 from signalements.models import Evenement, PieceJointe, Signalement, Utilisateur
 from signalements.schemas import (
@@ -263,8 +264,8 @@ def changer_statut(
         "statut modifié",
         extra={
             "signalement_id": str(signalement.id),
-            "de": ancien,
-            "vers": cible,
+            "de": ancien.value,
+            "vers": texte_sur(cible.value),
             "auteur_id": str(auteur.id),
         },
     )
