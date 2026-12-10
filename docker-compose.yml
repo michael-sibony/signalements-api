@@ -1,0 +1,47 @@
+# Lancement local : docker compose up --build
+# Les valeurs par défaut ci-dessous servent uniquement au poste de développement.
+name: signalements
+
+x-environnement-api: &environnement-api
+  ENVIRONMENT: development
+  DATABASE_URL: postgresql+psycopg://signalements:${POSTGRES_PASSWORD:-signalements}@postgres:5432/signalements
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-secret-local-docker-compose-a-ne-pas-utiliser-en-production}
+  LOG_LEVEL: INFO
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: signalements
+      POSTGRES_USER: signalements
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-signalements}
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U signalements -d signalements"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrations:
+    image: signalements-api:local
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: *environnement-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: signalements-api:local
+    build: .
+    ports:
+      - "8000:8000"
+    environment: *environnement-api
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  donnees-postgres:
