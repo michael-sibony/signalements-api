@@ -16,7 +16,8 @@ ENV PATH="/opt/venv/bin:${PATH}"
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN pip install --upgrade pip \
- && pip install .
+ && pip install . \
+ && pip uninstall --yes pip
 
 # --- Étape 2 : image d'exécution minimale, utilisateur non root -------------------------------
 FROM python:${PYTHON_VERSION}-slim AS runtime
@@ -30,9 +31,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:${PATH}"
 
+# pip ne sert pas à l'exécution : il est retiré, avec les bibliothèques qu'il embarque.
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall --yes --root-user-action=ignore pip \
  && groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 
